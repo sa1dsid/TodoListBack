@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: todo_docker
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:55433:5432"
+    volumes:
+      - todo_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todo_docker"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      DATABASE_URL: ${DOCKER_DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  todo_pgdata: {}
